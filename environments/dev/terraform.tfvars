@@ -3,8 +3,8 @@ availability_zones   = ["ap-northeast-1a", "ap-northeast-1c"]
 public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
 private_subnet_cidrs = ["10.0.11.0/24", "10.0.12.0/24"]
 
-enable_custom_domain = false
-# route53_zone_id    = "Z0000000000000"
+enable_custom_domain = true
+route53_zone_id    = "Z056082130BVGVBQCDJEH"
 frontend_domains     = ["dev.my-bookmark.online"]
 api_domain           = "api-dev.my-bookmark.online"
 cors_allowed_origins = ["https://dev.my-bookmark.online", "http://localhost:3000"]
