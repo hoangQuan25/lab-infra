@@ -20,9 +20,13 @@ locals {
 
   allowed_subjects = [
     "repo:${var.github_owner}/${var.github_client_repo}:ref:refs/heads/${var.deploy_branch}",
+    "repo:${var.github_owner}@*/${var.github_client_repo}@*:ref:refs/heads/${var.deploy_branch}",
     "repo:${var.github_owner}/${var.github_client_repo}:environment:${var.env}",
+    "repo:${var.github_owner}@*/${var.github_client_repo}@*:environment:${var.env}",
     "repo:${var.github_owner}/${var.github_server_repo}:ref:refs/heads/${var.deploy_branch}",
+    "repo:${var.github_owner}@*/${var.github_server_repo}@*:ref:refs/heads/${var.deploy_branch}",
     "repo:${var.github_owner}/${var.github_server_repo}:environment:${var.env}",
+    "repo:${var.github_owner}@*/${var.github_server_repo}@*:environment:${var.env}",
   ]
 }
 
