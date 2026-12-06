@@ -7,7 +7,8 @@ Hạ tầng AWS cho **`my-bookmark`** được quản lý bằng **Terraform** (
 ```text
 lab-infra/
 ├── modules/
-│   ├── networking/   # VPC, 2 Public & 2 Private Subnets, IGW, Security Groups
+│   ├── networking/   # VPC, 2 Public & 2 Private Subnets, IGW, NAT Gateway (prod), Security Groups
+│   ├── bastion/      # EC2 Bastion (AL2023, t3.micro, mariadb105) + IAM Role SSM
 │   ├── dns/          # ACM Certificates (ap-northeast-1 & us-east-1) + DNS Validation
 │   ├── frontend/     # S3 Private Bucket, CloudFront Distribution + OAC
 │   ├── ecr/          # ECR Repository + Lifecycle Policy

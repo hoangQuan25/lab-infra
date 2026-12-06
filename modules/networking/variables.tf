@@ -28,3 +28,9 @@ variable "app_port" {
   type        = number
   default     = 8080
 }
+
+variable "enable_nat_gateway" {
+  description = "Create Multi-AZ NAT Gateways and route private subnets through them"
+  type        = bool
+  default     = false
+}

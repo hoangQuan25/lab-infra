@@ -19,8 +19,19 @@ variable "vpc_id" {
 }
 
 variable "public_subnet_ids" {
-  description = "Public subnet IDs for ALB and ECS tasks (no NAT Gateway strategy)"
+  description = "Public subnet IDs for ALB"
   type        = list(string)
+}
+
+variable "ecs_subnet_ids" {
+  description = "Subnet IDs for ECS tasks (public in dev, private in prod)"
+  type        = list(string)
+}
+
+variable "assign_public_ip" {
+  description = "Assign a public IP to ECS tasks (true in public subnets, false in private subnets)"
+  type        = bool
+  default     = true
 }
 
 variable "alb_security_group_id" {

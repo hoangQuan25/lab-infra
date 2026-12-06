@@ -21,3 +21,11 @@ output "ecs_security_group_id" {
 output "rds_security_group_id" {
   value = aws_security_group.rds.id
 }
+
+output "bastion_security_group_id" {
+  value = aws_security_group.bastion.id
+}
+
+output "nat_gateway_ids" {
+  value = aws_nat_gateway.this[*].id
+}

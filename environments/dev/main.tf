@@ -10,6 +10,7 @@ module "networking" {
   availability_zones   = var.availability_zones
   public_subnet_cidrs  = var.public_subnet_cidrs
   private_subnet_cidrs = var.private_subnet_cidrs
+  enable_nat_gateway   = false
 }
 
 module "dns" {
@@ -80,6 +81,8 @@ module "ecs" {
   aws_region            = var.aws_region
   vpc_id                = module.networking.vpc_id
   public_subnet_ids     = module.networking.public_subnet_ids
+  ecs_subnet_ids        = module.networking.public_subnet_ids
+  assign_public_ip      = true
   alb_security_group_id = module.networking.alb_security_group_id
   ecs_security_group_id = module.networking.ecs_security_group_id
   enable_custom_domain  = var.enable_custom_domain
@@ -98,6 +101,16 @@ module "ecs" {
     var.cors_allowed_origins,
     ["https://${module.frontend.cloudfront_domain_name}"]
   )
+}
+
+module "bastion" {
+  source = "../../modules/bastion"
+
+  name_prefix         = local.name_prefix
+  subnet_id           = module.networking.public_subnet_ids[0]
+  security_group_id   = module.networking.bastion_security_group_id
+  associate_public_ip = true
+  instance_type       = var.bastion_instance_type
 }
 
 module "cicd_oidc" {
