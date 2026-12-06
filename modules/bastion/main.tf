@@ -88,4 +88,11 @@ resource "aws_instance" "this" {
   tags = {
     Name = "${var.name_prefix}-bastion"
   }
+
+  lifecycle {
+    ignore_changes = [
+      associate_public_ip_address,
+      ami,
+    ]
+  }
 }

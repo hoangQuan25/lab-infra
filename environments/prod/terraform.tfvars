@@ -25,3 +25,5 @@ github_owner         = "hoangQuan25"
 github_client_repo   = "lab-client"
 github_server_repo   = "lab-server"
 deploy_branch        = "master"
+
+scheduler_notification_email = "quannguyen5691@gmail.com"

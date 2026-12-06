@@ -121,3 +121,9 @@ variable "bastion_instance_type" {
   type        = string
   default     = "t3.micro"
 }
+
+variable "scheduler_notification_email" {
+  description = "Email address for scheduler error notifications"
+  type        = string
+  default     = ""
+}

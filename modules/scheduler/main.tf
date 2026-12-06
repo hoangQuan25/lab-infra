@@ -1,3 +1,7 @@
+locals {
+  enable_notifications = trimspace(var.notification_email) != ""
+}
+
 data "archive_file" "lambda_zip" {
   type        = "zip"
   source_file = "${path.module}/lambda/handler.py"
@@ -74,6 +78,15 @@ data "aws_iam_policy_document" "lambda_permissions" {
     actions   = ["ec2:StopInstances"]
     resources = [var.bastion_instance_arn]
   }
+
+  dynamic "statement" {
+    for_each = local.enable_notifications ? [1] : []
+    content {
+      effect    = "Allow"
+      actions   = ["sns:Publish"]
+      resources = [aws_sns_topic.alerts[0].arn]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "lambda" {
@@ -94,11 +107,13 @@ resource "aws_lambda_function" "this" {
 
   environment {
     variables = {
+      ENV_NAME            = var.name_prefix
       ECS_CLUSTER_NAME    = var.ecs_cluster_name
       ECS_SERVICE_NAME    = var.ecs_service_name
       RDS_INSTANCE_ID     = var.rds_instance_id
       BASTION_INSTANCE_ID = var.bastion_instance_id
       START_DESIRED_COUNT = tostring(var.start_desired_count)
+      SNS_TOPIC_ARN       = local.enable_notifications ? aws_sns_topic.alerts[0].arn : ""
     }
   }
 
@@ -181,4 +196,22 @@ resource "aws_scheduler_schedule" "start" {
     role_arn = aws_iam_role.scheduler.arn
     input    = jsonencode({ action = "start" })
   }
+}
+
+resource "aws_sns_topic" "alerts" {
+  count = local.enable_notifications ? 1 : 0
+
+  name = "${var.name_prefix}-scheduler-alerts"
+
+  tags = {
+    Name = "${var.name_prefix}-scheduler-alerts"
+  }
+}
+
+resource "aws_sns_topic_subscription" "email" {
+  count = local.enable_notifications ? 1 : 0
+
+  topic_arn = aws_sns_topic.alerts[0].arn
+  protocol  = "email"
+  endpoint  = trimspace(var.notification_email)
 }
