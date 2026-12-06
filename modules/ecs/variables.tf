@@ -76,7 +76,7 @@ variable "app_port" {
 variable "health_check_grace_period_seconds" {
   description = "Seconds to ignore failing ALB health checks on newly instantiated ECS tasks"
   type        = number
-  default     = 120
+  default     = 240
 }
 
 variable "cpu" {

@@ -4,7 +4,7 @@ public_subnet_cidrs  = ["10.1.1.0/24", "10.1.2.0/24"]
 private_subnet_cidrs = ["10.1.11.0/24", "10.1.12.0/24"]
 
 enable_custom_domain = true
-route53_zone_id    = "Z056082130BVGVBQCDJEH"
+route53_zone_id      = "Z056082130BVGVBQCDJEH"
 frontend_domains     = ["my-bookmark.online", "www.my-bookmark.online"]
 api_domain           = "api.my-bookmark.online"
 cors_allowed_origins = ["https://my-bookmark.online", "https://www.my-bookmark.online"]

@@ -1,0 +1,133 @@
+name: CI Infrastructure
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - master
+  push:
+    branches:
+      - develop
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Lint Commit & Validate Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Lint commit messages
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            RANGE="${PR_BASE}..${PR_HEAD}"
+          elif [ -n "${PUSH_BEFORE}" ] && [ "${PUSH_BEFORE}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            RANGE="${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            RANGE="-n 1 ${PUSH_AFTER}"
+          fi
+
+          FAILED=0
+          while IFS= read -r SUBJECT; do
+            [ -z "${SUBJECT}" ] && continue
+            LEN=${#SUBJECT}
+            if [ "${LEN}" -ge 50 ]; then
+              echo "ERROR: Commit message too long (${LEN} >= 50 chars): ${SUBJECT}"
+              FAILED=1
+            fi
+            if ! [[ "${SUBJECT}" =~ ^(change|chore|feat|fix|test):\ .+ ]]; then
+              echo "ERROR: Invalid commit format (expected 'change|chore|feat|fix|test: message'): ${SUBJECT}"
+              FAILED=1
+            fi
+          done < <(git log --no-merges --format=%s ${RANGE})
+
+          if [ "${FAILED}" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.6"
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Validate dev configuration
+        run: |
+          terraform -chdir=environments/dev init -backend=false
+          terraform -chdir=environments/dev validate
+
+      - name: Validate prod configuration
+        run: |
+          terraform -chdir=environments/prod init -backend=false
+          terraform -chdir=environments/prod validate
+
+  release:
+    name: Tag & GitHub Release
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create and push release tag
+        id: release_tag
+        run: |
+          git fetch --tags --force
+          LATEST_TAG=$(git tag -l '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+
+          if [ -z "${LATEST_TAG}" ]; then
+            NEXT_TAG="1.0.0"
+          else
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST_TAG}"
+            COMMITS=$(git log "${LATEST_TAG}..HEAD" --no-merges --format=%s)
+
+            if [ -z "${COMMITS}" ]; then
+              echo "No new non-merge commits since ${LATEST_TAG}. Skipping tag."
+              exit 0
+            fi
+
+            if echo "${COMMITS}" | grep -qE '^change: '; then
+              NEXT_TAG="$((MAJOR + 1)).0.0"
+            elif echo "${COMMITS}" | grep -qE '^feat: '; then
+              NEXT_TAG="${MAJOR}.$((MINOR + 1)).0"
+            elif echo "${COMMITS}" | grep -qE '^(chore|fix): '; then
+              NEXT_TAG="${MAJOR}.${MINOR}.$((PATCH + 1))"
+            else
+              echo "Only test/non-bump commits since ${LATEST_TAG}. Skipping tag."
+              exit 0
+            fi
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "${NEXT_TAG}" -m "Release ${NEXT_TAG}"
+          git push origin "${NEXT_TAG}"
+          echo "tag=${NEXT_TAG}" >> "$GITHUB_OUTPUT"
+          echo "Created and pushed tag: ${NEXT_TAG}"
+
+      - name: Create GitHub Release
+        if: steps.release_tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          gh release create "${TAG_NAME}" \
+            --title "${TAG_NAME}" \
+            --generate-notes

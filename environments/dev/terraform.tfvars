@@ -4,13 +4,13 @@ public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
 private_subnet_cidrs = ["10.0.11.0/24", "10.0.12.0/24"]
 
 enable_custom_domain = true
-route53_zone_id    = "Z056082130BVGVBQCDJEH"
+route53_zone_id      = "Z056082130BVGVBQCDJEH"
 frontend_domains     = ["dev.my-bookmark.online"]
 api_domain           = "api-dev.my-bookmark.online"
 cors_allowed_origins = ["https://dev.my-bookmark.online", "http://localhost:3000"]
 
-ecs_cpu               = 256
-ecs_memory            = 512
+ecs_cpu               = 512
+ecs_memory            = 1024
 ecs_desired_count     = 1
 ecs_capacity_provider = "FARGATE_SPOT"
 
