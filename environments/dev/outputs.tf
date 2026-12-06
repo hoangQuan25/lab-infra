@@ -29,3 +29,11 @@ output "ecr_repository_url" {
 output "github_deploy_role_arn" {
   value = module.cicd_oidc.deploy_role_arn
 }
+
+output "bastion_instance_id" {
+  value = module.bastion.instance_id
+}
+
+output "rds_address" {
+  value = module.rds.db_address
+}
