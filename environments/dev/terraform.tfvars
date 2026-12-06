@@ -11,7 +11,7 @@ cors_allowed_origins = ["https://dev.my-bookmark.online", "http://localhost:3000
 
 ecs_cpu               = 512
 ecs_memory            = 1024
-ecs_desired_count     = 1
+ecs_desired_count     = 0
 ecs_capacity_provider = "FARGATE_SPOT"
 
 rds_instance_class          = "db.t4g.micro"

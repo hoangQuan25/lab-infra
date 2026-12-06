@@ -14,6 +14,10 @@ output "ecs_service_name" {
   value = aws_ecs_service.this.name
 }
 
+output "ecs_service_arn" {
+  value = aws_ecs_service.this.id
+}
+
 output "ecs_task_execution_role_arn" {
   value = aws_iam_role.task_execution.arn
 }
