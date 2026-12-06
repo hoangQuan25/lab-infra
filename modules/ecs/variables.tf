@@ -73,6 +73,12 @@ variable "app_port" {
   default     = 8080
 }
 
+variable "health_check_grace_period_seconds" {
+  description = "Seconds to ignore failing ALB health checks on newly instantiated ECS tasks"
+  type        = number
+  default     = 120
+}
+
 variable "cpu" {
   description = "Fargate task CPU units"
   type        = number

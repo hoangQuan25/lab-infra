@@ -16,7 +16,7 @@ ecs_capacity_provider = "FARGATE"
 
 rds_instance_class          = "db.t4g.micro"
 rds_multi_az                = false
-rds_backup_retention_period = 7
+rds_backup_retention_period = 1
 rds_deletion_protection     = true
 log_retention_days          = 30
 
