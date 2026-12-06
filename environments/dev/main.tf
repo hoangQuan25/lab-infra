@@ -130,6 +130,23 @@ module "cicd_oidc" {
   cloudfront_distribution_arn = module.frontend.cloudfront_distribution_arn
 }
 
+module "scheduler" {
+  source = "../../modules/scheduler"
+
+  name_prefix           = local.name_prefix
+  ecs_cluster_name      = module.ecs.ecs_cluster_name
+  ecs_service_name      = module.ecs.ecs_service_name
+  ecs_service_arn       = module.ecs.ecs_service_arn
+  rds_instance_id       = module.rds.db_instance_id
+  rds_instance_arn      = module.rds.db_instance_arn
+  bastion_instance_id   = module.bastion.instance_id
+  bastion_instance_arn  = module.bastion.instance_arn
+  start_desired_count   = 1
+  enable_start_schedule = false
+  schedule_timezone     = "Asia/Tokyo"
+  log_retention_days    = var.log_retention_days
+}
+
 resource "aws_route53_record" "frontend" {
   for_each = var.enable_custom_domain ? toset(var.frontend_domains) : toset([])
 

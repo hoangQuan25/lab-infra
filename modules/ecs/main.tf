@@ -224,6 +224,10 @@ resource "aws_ecs_service" "this" {
     aws_lb_listener.https,
   ]
 
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
+
   tags = {
     Name = "${var.name_prefix}-server-svc"
   }
