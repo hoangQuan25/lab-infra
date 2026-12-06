@@ -147,6 +147,7 @@ module "scheduler" {
   enable_start_schedule = true
   schedule_timezone     = "Asia/Tokyo"
   log_retention_days    = var.log_retention_days
+  notification_email    = var.scheduler_notification_email
 }
 
 resource "aws_route53_record" "frontend" {

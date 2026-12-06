@@ -1,8 +1,8 @@
 import json
 import logging
 import os
+import traceback
 import boto3
-from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -10,6 +10,7 @@ logger.setLevel(logging.INFO)
 ecs = boto3.client("ecs")
 rds = boto3.client("rds")
 ec2 = boto3.client("ec2")
+sns = boto3.client("sns")
 
 
 def _stop_ecs(cluster: str, service: str) -> str:
@@ -82,6 +83,24 @@ def _stop_bastion(instance_id: str) -> str:
     return f"bastion:skipped-state={state}"
 
 
+def _notify_error(action: str, error_trace: str, partial_results: dict) -> None:
+    topic_arn = os.environ.get("SNS_TOPIC_ARN", "").strip()
+    if not topic_arn:
+        return
+    env_name = os.environ.get("ENV_NAME", "unknown")
+    subject = f"[Alert] {env_name} scheduler '{action or 'unknown'}' failed"[:100]
+    message = (
+        f"Environment: {env_name}\n"
+        f"Action: {action or 'unknown'}\n"
+        f"Partial results: {json.dumps(partial_results)}\n\n"
+        f"Error:\n{error_trace}"
+    )
+    try:
+        sns.publish(TopicArn=topic_arn, Subject=subject, Message=message)
+    except Exception:
+        logger.exception("Failed to publish scheduler error notification to SNS")
+
+
 def lambda_handler(event, context):
     action = (event or {}).get("action", "").strip().lower()
     cluster = os.environ["ECS_CLUSTER_NAME"]
@@ -103,9 +122,10 @@ def lambda_handler(event, context):
             results["bastion"] = "bastion:kept-stopped"
         else:
             raise ValueError(f"Unsupported scheduler action: {action!r}")
-    except ClientError as exc:
-        logger.exception("AWS API error during %s", action)
-        raise exc
+    except Exception:
+        logger.exception("Scheduler error during action=%s", action)
+        _notify_error(action, traceback.format_exc(), results)
+        raise
 
     logger.info("Scheduler action=%s results=%s", action, json.dumps(results))
     return {"action": action, "results": results}

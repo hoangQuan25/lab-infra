@@ -73,3 +73,9 @@ variable "log_retention_days" {
   description = "CloudWatch log retention in days for the scheduler Lambda"
   default     = 14
 }
+
+variable "notification_email" {
+  type        = string
+  description = "Optional email address to receive error notifications via SNS"
+  default     = ""
+}
