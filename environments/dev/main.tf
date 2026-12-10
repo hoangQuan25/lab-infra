@@ -76,6 +76,7 @@ module "frontend" {
 module "ecs" {
   source = "../../modules/ecs"
 
+  project               = var.project
   env                   = var.env
   name_prefix           = local.name_prefix
   aws_region            = var.aws_region
@@ -101,6 +102,7 @@ module "ecs" {
     var.cors_allowed_origins,
     ["https://${module.frontend.cloudfront_domain_name}"]
   )
+  odpt_api_key = var.odpt_api_key
 }
 
 module "bastion" {

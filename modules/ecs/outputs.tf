@@ -25,3 +25,11 @@ output "ecs_task_execution_role_arn" {
 output "ecs_task_role_arn" {
   value = aws_iam_role.task.arn
 }
+
+output "odpt_secret_name" {
+  value = aws_secretsmanager_secret.odpt_api_key.name
+}
+
+output "odpt_secret_arn" {
+  value = aws_secretsmanager_secret.odpt_api_key.arn
+}

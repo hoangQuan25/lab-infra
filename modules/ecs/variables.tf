@@ -1,3 +1,9 @@
+variable "project" {
+  description = "Project name"
+  type        = string
+  default     = "my-bookmark"
+}
+
 variable "env" {
   description = "Environment name (dev or prod)"
   type        = string
@@ -133,4 +139,11 @@ variable "cognito_app_client_id" {
 variable "cors_allowed_origins" {
   description = "Allowed CORS origins for Spring Boot"
   type        = list(string)
+}
+
+variable "odpt_api_key" {
+  description = "ODPT Center API Access Token (leave empty to manage secret value outside Terraform)"
+  type        = string
+  default     = ""
+  sensitive   = true
 }

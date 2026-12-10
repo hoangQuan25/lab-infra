@@ -127,3 +127,10 @@ variable "scheduler_notification_email" {
   type        = string
   default     = ""
 }
+
+variable "odpt_api_key" {
+  description = "ODPT Center API Access Token (set via TF_VAR_odpt_api_key or manage secret value in AWS Secrets Manager)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}

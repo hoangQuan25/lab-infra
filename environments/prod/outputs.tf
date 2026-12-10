@@ -37,3 +37,7 @@ output "bastion_instance_id" {
 output "rds_address" {
   value = module.rds.db_address
 }
+
+output "odpt_secret_name" {
+  value = module.ecs.odpt_secret_name
+}

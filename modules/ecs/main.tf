@@ -126,6 +126,38 @@ resource "aws_iam_role_policy_attachment" "task_execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+resource "aws_secretsmanager_secret" "odpt_api_key" {
+  name                    = "${var.project}/${var.env}/odpt-api-key"
+  description             = "ODPT Center API Access Token for ${var.name_prefix}"
+  recovery_window_in_days = var.env == "prod" ? 7 : 0
+
+  tags = {
+    Name = "${var.project}/${var.env}/odpt-api-key"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "odpt_api_key" {
+  count = var.odpt_api_key != "" ? 1 : 0
+
+  secret_id     = aws_secretsmanager_secret.odpt_api_key.id
+  secret_string = var.odpt_api_key
+}
+
+data "aws_iam_policy_document" "task_execution_secrets" {
+  statement {
+    sid       = "ReadOdptApiKeySecret"
+    effect    = "Allow"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [aws_secretsmanager_secret.odpt_api_key.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "task_execution_secrets" {
+  name   = "${var.name_prefix}-exec-read-odpt-secret"
+  role   = aws_iam_role.task_execution.id
+  policy = data.aws_iam_policy_document.task_execution_secrets.json
+}
+
 resource "aws_iam_role" "task" {
   name               = "${var.name_prefix}-ecs-task-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume_role.json
@@ -176,6 +208,13 @@ resource "aws_ecs_task_definition" "this" {
         { name = "COGNITO_USER_POOL_ID", value = var.cognito_user_pool_id },
         { name = "COGNITO_APP_CLIENT_ID", value = var.cognito_app_client_id },
         { name = "APP_CORS_ALLOWED_ORIGINS", value = join(",", var.cors_allowed_origins) },
+      ]
+
+      secrets = [
+        {
+          name      = "ODPT_API_KEY"
+          valueFrom = aws_secretsmanager_secret.odpt_api_key.arn
+        }
       ]
 
       logConfiguration = {

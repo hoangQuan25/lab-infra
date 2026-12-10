@@ -76,6 +76,7 @@ module "frontend" {
 module "ecs" {
   source = "../../modules/ecs"
 
+  project               = var.project
   env                   = var.env
   name_prefix           = local.name_prefix
   aws_region            = var.aws_region
@@ -99,6 +100,7 @@ module "ecs" {
   cognito_user_pool_id  = module.cognito.user_pool_id
   cognito_app_client_id = module.cognito.app_client_id
   cors_allowed_origins  = var.cors_allowed_origins
+  odpt_api_key          = var.odpt_api_key
 
   depends_on = [module.networking]
 }
